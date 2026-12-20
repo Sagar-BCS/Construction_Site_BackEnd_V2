@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Site_Api_V2.Database/Site_Api_V2.Database.sqlproj" Type="00d1a9c2-b5f0-4af3-8072-f6c62b433612" Id="a8d5e1c4-4f2b-4b9d-9e6a-2c8f1a3d5e70">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Site_Api_V2.Tests/Site_Api_V2.Tests.csproj" />
+  <Project Path="Site_Api_V2/Site_Api_V2.csproj" />
+</Solution>
