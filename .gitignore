@@ -1,0 +1,27 @@
+# Visual Studio & .NET build outputs
+.vs/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+logs/
+TestResults/
+*.user
+*.suo
+*.cache
+
+# SSDT / SQL Server Data Tools artifacts
+*.dbmdl
+*.jfm
+*.dacpac
+*.refactorlog
+
+# Local uploads & secrets
+Uploads/
+uploads/
+appsettings.Local.json
+*.secrets.json
+
+# OS files
+.DS_Store
+Thumbs.db
