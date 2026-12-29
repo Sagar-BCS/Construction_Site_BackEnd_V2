@@ -72,7 +72,7 @@ public sealed class DashboardSummaryAndScheduleTests
         Assert.Equal(today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), summary.ScheduleDays[0].ScheduleDate);
         Assert.Equal("08:00", summary.ScheduleDays[0].StartTime);
         Assert.Equal("17:00", summary.ScheduleDays[0].EndTime);
-        Assert.Equal("NotImplemented", summary.TodayAttendance.Status);
+        Assert.Equal("NotMarked", summary.TodayAttendance.Status);
     }
 
     [Fact]

@@ -21,4 +21,5 @@ public sealed class ConstructionSite
     public ICollection<UserSiteAssignment> UserAssignments { get; set; } = [];
     public ICollection<WorkerSiteAssignment> WorkerAssignments { get; set; } = [];
     public ICollection<WorkSchedule> WorkSchedules { get; set; } = [];
+    public ICollection<AttendanceRecord> AttendanceRecords { get; set; } = [];
 }

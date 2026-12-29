@@ -37,12 +37,13 @@ public sealed record WorkScheduleItemResponse(
     string? CreatedBy,
     DateTimeOffset CreatedAt);
 
-/// <summary>Today's attendance status placeholder on Dashboard until CP2.1 activates attendance records.</summary>
+/// <summary>Today's live attendance summary shown on Dashboard.</summary>
 public sealed record DashboardAttendancePlaceholderResponse(
     string Status,
     string Message,
-    string? EntryTime,
-    string? ExitTime);
+    DateTimeOffset? EntryTime,
+    DateTimeOffset? ExitTime,
+    int? WorkedMinutes = null);
 
 /// <summary>Per-site operational summary row for management dashboards.</summary>
 public sealed record DashboardSiteSummaryItemResponse(
@@ -51,7 +52,9 @@ public sealed record DashboardSiteSummaryItemResponse(
     string Location,
     string? SupervisorName,
     int CrewCount,
-    WorkScheduleItemResponse? TodaySchedule);
+    WorkScheduleItemResponse? TodaySchedule,
+    int TodayPresentUsersCount = 0,
+    int TodayAssignedUsersCount = 0);
 
 /// <summary>Management KPI overview shown for Manager/Admin/SuperAdmin dashboards.</summary>
 public sealed record DashboardManagementOverviewResponse(
@@ -60,7 +63,9 @@ public sealed record DashboardManagementOverviewResponse(
     int ActiveMachinerySessionsCount,
     int PendingExpenseApprovalsCount,
     int PendingStockRequestsCount,
-    IReadOnlyList<DashboardSiteSummaryItemResponse> SiteSummaries);
+    IReadOnlyList<DashboardSiteSummaryItemResponse> SiteSummaries,
+    int TodayPresentUsersCount = 0,
+    int TodayAssignedUsersCount = 0);
 
 /// <summary>Role-adaptive dashboard summary returned by GET /api/v2/dashboard/summary.</summary>
 public sealed record DashboardSummaryResponse(

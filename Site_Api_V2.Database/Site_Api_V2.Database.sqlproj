@@ -76,6 +76,7 @@
     <Build Include="dbo\Tables\WorkerSiteAssignments.sql" />
     <Build Include="dbo\Tables\WorkSchedules.sql" />
     <Build Include="dbo\Tables\WorkSchedulePresets.sql" />
+    <Build Include="dbo\Tables\AttendanceRecords.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\Script.PostDeployment.sql" />

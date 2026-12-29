@@ -58,6 +58,7 @@ Site_Api_V2/
 - `CP0.2` Auth (`POST /login`, `POST /change-password`) & Dynamic Menu (`GET /api/v2/dashboard/menu`) (`14/14` tests)
 - `CP1.1` Sites & User/Worker Assignments (`SitesController`, max 1 Supervisor & 1 Manager/site) (`17/17` tests)
 - `CP1.4` Role-Adaptive Dashboard Summary, 3-Day Schedule & SQL-Backed `WorkSchedulePresets` (`22/22` tests)
+- `CP2.1` Attendance & Calendar Heatmap (`AttendanceRecords`, clock-in/out, SARGable `my-report` + `heatmapDays`, single-query `admin/summary`, live `DashboardService` attendance; `26/26` tests)
 
 ---
 

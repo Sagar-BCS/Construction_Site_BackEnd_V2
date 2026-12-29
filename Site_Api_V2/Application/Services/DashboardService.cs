@@ -26,11 +26,32 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
         CancellationToken cancellationToken = default)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var attendancePlaceholder = new DashboardAttendancePlaceholderResponse(
-            "NotImplemented",
-            "Attendance tracking activates in CP2.1.",
-            null,
-            null);
+        var nextDay = today.AddDays(1);
+
+        var todayRecord = string.IsNullOrWhiteSpace(userId)
+            ? null
+            : await dbContext.AttendanceRecords
+                .AsNoTracking()
+                .Where(ar => ar.UserId == userId &&
+                             ar.AttendanceDate >= today &&
+                             ar.AttendanceDate < nextDay)
+                .Select(ar => new { ar.Status, ar.EntryTime, ar.ExitTime, ar.WorkedMinutes })
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+        var todayAttendance = todayRecord is null
+            ? new DashboardAttendancePlaceholderResponse(
+                "NotMarked",
+                "You have not checked in today.",
+                null,
+                null,
+                null)
+            : new DashboardAttendancePlaceholderResponse(
+                todayRecord.Status,
+                todayRecord.ExitTime.HasValue ? "Checked out for today." : "Currently checked in.",
+                ToUtcOffset(todayRecord.EntryTime),
+                todayRecord.ExitTime.HasValue ? ToUtcOffset(todayRecord.ExitTime.Value) : null,
+                todayRecord.WorkedMinutes);
 
         var isManagementView = IsManagementRole(role);
 
@@ -56,6 +77,8 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
                     s.Location,
                     SupervisorName = s.Supervisor != null ? s.Supervisor.FullName : null,
                     CrewCount = s.WorkerAssignments.Count,
+                    TodayPresentUsersCount = s.AttendanceRecords.Count(ar => ar.AttendanceDate >= today && ar.AttendanceDate < nextDay),
+                    TodayAssignedUsersCount = s.UserAssignments.Count,
                     TodaySchedule = s.WorkSchedules
                         .Where(ws => ws.ScheduleDate == today)
                         .Select(ws => new
@@ -89,7 +112,9 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
                             FormatTime(s.TodaySchedule.StartTime),
                             FormatTime(s.TodaySchedule.EndTime),
                             s.TodaySchedule.CreatedBy,
-                            ToUtcOffset(s.TodaySchedule.CreatedAt))))
+                            ToUtcOffset(s.TodaySchedule.CreatedAt)),
+                    s.TodayPresentUsersCount,
+                    s.TodayAssignedUsersCount))
                 .ToList();
 
             var managementOverview = new DashboardManagementOverviewResponse(
@@ -98,14 +123,16 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
                 ActiveMachinerySessionsCount: 0,
                 PendingExpenseApprovalsCount: 0,
                 PendingStockRequestsCount: 0,
-                summaryRows);
+                summaryRows,
+                summaryRows.Sum(s => s.TodayPresentUsersCount),
+                summaryRows.Sum(s => s.TodayAssignedUsersCount));
 
             return new DashboardSummaryResponse(
                 role,
                 true,
                 null,
                 [],
-                attendancePlaceholder,
+                todayAttendance,
                 managementOverview,
                 DateTimeOffset.UtcNow);
         }
@@ -163,7 +190,7 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
             false,
             primarySite,
             scheduleDays,
-            attendancePlaceholder,
+            todayAttendance,
             null,
             DateTimeOffset.UtcNow);
     }

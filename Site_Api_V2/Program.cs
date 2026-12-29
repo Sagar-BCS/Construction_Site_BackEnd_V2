@@ -163,6 +163,7 @@ try
     builder.Services.AddScoped<IMenuService, MenuService>();
     builder.Services.AddScoped<ISitesService, SitesService>();
     builder.Services.AddScoped<IDashboardService, DashboardService>();
+    builder.Services.AddScoped<IAttendanceService, AttendanceService>();
 
     var app = builder.Build();
 
