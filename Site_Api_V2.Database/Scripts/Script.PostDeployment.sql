@@ -56,3 +56,17 @@ WHEN NOT MATCHED BY TARGET THEN
     INSERT ([Label], [StartTime], [EndTime], [UserId], [SiteId], [IsDefault], [DisplayOrder])
     VALUES ([source].[Label], [source].[StartTime], [source].[EndTime], NULL, NULL, [source].[IsDefault], [source].[DisplayOrder]);
 GO
+
+MERGE [dbo].[UserDetails] AS [target]
+USING (VALUES
+    (N'USR-DEV-SUPERADMIN', N'Super Admin',     N'9999999901', N'superadmin@gmail.com', N'SuperAdmin', N'Active', N'v2.KlcQhgV1QoCdZlKKoxGddq9JCw1jK47KgDNhfwj/xfEB0ynjxzXyfjK8KsCdnWDo'),
+    (N'USR-DEV-ADMIN',      N'Site Admin',      N'9999999902', N'admin@gmail.com',      N'Admin',      N'Active', N'v2.T+oXTt+0Dscpzupl1Mz8BgkvkOCJqgrZ5OF4OvvCwDyOJ+RJX+Eiynvjs7yJ6uhW'),
+    (N'USR-DEV-MANAGER',    N'Site Manager',    N'9999999903', N'manager@gmail.com',    N'Manager',    N'Active', N'v2.UqLtatqXFy+PfxwrFKRwZA1jy6jBHSrECoT3gJEbNfx7KbaJJ1VagqxuzO7oJETq'),
+    (N'USR-DEV-SUPERVISOR', N'Site Supervisor', N'9999999904', N'sup@gmail.com',        N'Supervisor', N'Active', N'v2.ysFVcW9HYcbUMM2EpXM0edbXClk982rSxmwVv1GROO6VsSkZieQ52ghqGwCdHOjN'),
+    (N'USR-DEV-EMPLOYEE',   N'Site Employee',   N'9999999905', N'emp@gmail.com',        N'Employee',   N'Active', N'v2.bQ6c2jnupBd4rLHMCl63qv7fLYLJmrAY9HjeysTBxzGjtvVCGVRQrqMfk1mtTsNj')
+) AS [source] ([Id], [FullName], [ContactNumber], [Email], [Role], [Status], [Password])
+ON [target].[Email] = [source].[Email]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([Id], [FullName], [ContactNumber], [Email], [Role], [Status], [Password])
+    VALUES ([source].[Id], [source].[FullName], [source].[ContactNumber], [source].[Email], [source].[Role], [source].[Status], [source].[Password]);
+GO

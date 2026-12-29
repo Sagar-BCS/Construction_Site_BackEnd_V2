@@ -567,7 +567,7 @@ public sealed partial class SitesService(AppDbContext dbContext) : ISitesService
                 new ApiError("sites.not_found", $"Site {siteId} was not found.", StatusCodes.Status404NotFound));
         }
 
-        var assignedWorkerIds = await dbContext.WorkerSiteAssignments
+        var assignedIds = await dbContext.WorkerSiteAssignments
             .AsNoTracking()
             .Where(wsa => wsa.SiteId == siteId)
             .OrderBy(wsa => wsa.WorkerId)
@@ -575,8 +575,46 @@ public sealed partial class SitesService(AppDbContext dbContext) : ISitesService
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        var assignedSet = assignedIds.ToHashSet();
+
+        var activeWorkers = await dbContext.Workers
+            .AsNoTracking()
+            .Where(w => w.IsActive)
+            .OrderBy(w => w.Name)
+            .ThenBy(w => w.WorkerId)
+            .Select(w => new
+            {
+                w.WorkerId,
+                w.Name,
+                w.WorkerCategory,
+                SubcategoryName = w.Subcategory != null ? w.Subcategory.SubcategoryName : null
+            })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var assignedWorkers = new List<SiteWorkerSummaryResponse>();
+        var availableWorkers = new List<SiteWorkerSummaryResponse>();
+
+        foreach (var w in activeWorkers)
+        {
+            var summary = new SiteWorkerSummaryResponse(
+                w.WorkerId,
+                w.Name,
+                w.WorkerCategory.ToString(),
+                w.SubcategoryName);
+
+            if (assignedSet.Contains(w.WorkerId))
+            {
+                assignedWorkers.Add(summary);
+            }
+            else
+            {
+                availableWorkers.Add(summary);
+            }
+        }
+
         return Result<SiteWorkerAssignmentsResponse>.Success(
-            new SiteWorkerAssignmentsResponse(siteId, assignedWorkerIds, [], []));
+            new SiteWorkerAssignmentsResponse(siteId, assignedIds, assignedWorkers, availableWorkers));
     }
 
     public async Task<Result<SiteWorkerAssignmentsResponse>> UpdateSiteWorkersAsync(
@@ -602,6 +640,20 @@ public sealed partial class SitesService(AppDbContext dbContext) : ISitesService
         }
 
         var targetIds = request.WorkerIds.Distinct().ToHashSet();
+
+        if (targetIds.Count > 0)
+        {
+            var validWorkerCount = await dbContext.Workers
+                .AsNoTracking()
+                .CountAsync(w => targetIds.Contains(w.WorkerId) && w.IsActive, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (validWorkerCount != targetIds.Count)
+            {
+                return Result<SiteWorkerAssignmentsResponse>.Failure(
+                    new ApiError("sites.invalid_workers", "One or more worker IDs do not exist or are inactive.", StatusCodes.Status400BadRequest));
+            }
+        }
 
         var existingAssignments = await dbContext.WorkerSiteAssignments
             .Where(wsa => wsa.SiteId == siteId)

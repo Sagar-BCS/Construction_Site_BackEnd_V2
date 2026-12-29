@@ -13,6 +13,11 @@ internal sealed class WorkerSiteAssignmentConfiguration : IEntityTypeConfigurati
         builder.HasKey(a => new { a.WorkerId, a.SiteId });
         builder.Property(a => a.AssignedOn).HasDefaultValueSql("SYSUTCDATETIME()").IsRequired();
 
+        builder.HasOne(a => a.Worker)
+            .WithMany(w => w.SiteAssignments)
+            .HasForeignKey(a => a.WorkerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasOne(a => a.Site)
             .WithMany(s => s.WorkerAssignments)
             .HasForeignKey(a => a.SiteId)

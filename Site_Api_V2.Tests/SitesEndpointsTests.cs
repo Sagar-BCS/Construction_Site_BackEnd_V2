@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Site_Api_V2.Application.Common;
 using Site_Api_V2.Application.DTOs;
 using Site_Api_V2.Domain.Entities;
+using Site_Api_V2.Domain.Enums;
 using Site_Api_V2.Tests.TestInfrastructure;
 
 namespace Site_Api_V2.Tests;
@@ -189,6 +190,26 @@ public sealed class SitesEndpointsTests
                 Location = "Delhi",
                 IsActive = true
             });
+            db.Workers.AddRange(
+                new Worker
+                {
+                    WorkerId = 10,
+                    Name = "Worker Ten",
+                    DateOfBirth = new DateOnly(1995, 5, 1),
+                    PhoneNumber = "9000000081",
+                    WorkerCategory = WorkerCategory.Skilled,
+                    IsActive = true
+                },
+                new Worker
+                {
+                    WorkerId = 25,
+                    Name = "Worker TwentyFive",
+                    DateOfBirth = new DateOnly(1992, 8, 15),
+                    PhoneNumber = "9000000082",
+                    WorkerCategory = WorkerCategory.Unskilled,
+                    IsActive = true
+                }
+            );
         });
 
         using var mgrClient = await AuthenticatedClientAsync(factory, "mgr@site.local", "Pass1234!");

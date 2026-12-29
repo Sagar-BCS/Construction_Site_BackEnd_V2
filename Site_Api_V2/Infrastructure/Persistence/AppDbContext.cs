@@ -15,6 +15,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<WorkSchedule> WorkSchedules => Set<WorkSchedule>();
     public DbSet<WorkSchedulePreset> WorkSchedulePresets => Set<WorkSchedulePreset>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<Contractor> Contractors => Set<Contractor>();
+    public DbSet<WorkerSubcategory> WorkerSubcategories => Set<WorkerSubcategory>();
+    public DbSet<Worker> Workers => Set<Worker>();
+    public DbSet<WorkerDocument> WorkerDocuments => Set<WorkerDocument>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

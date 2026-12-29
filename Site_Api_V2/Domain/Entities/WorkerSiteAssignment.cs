@@ -7,5 +7,6 @@ public sealed class WorkerSiteAssignment
     public int SiteId { get; set; }
     public DateTime AssignedOn { get; set; } = DateTime.UtcNow;
 
+    public Worker Worker { get; set; } = null!;
     public ConstructionSite Site { get; set; } = null!;
 }
