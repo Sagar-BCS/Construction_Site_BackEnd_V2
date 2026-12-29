@@ -53,8 +53,6 @@
     <SSDTExists Condition="Exists('$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets')">True</SSDTExists>
     <VisualStudioVersion Condition="'$(SSDTExists)' == ''">18.0</VisualStudioVersion>
   </PropertyGroup>
-  <Import Condition="'$(MSBuildRuntimeType)' != 'Core' AND '$(SQLDBExtensionsRefPath)' != ''" Project="$(SQLDBExtensionsRefPath)\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
-  <Import Condition="'$(MSBuildRuntimeType)' != 'Core' AND '$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
   <Target Name="Build" Condition="'$(MSBuildRuntimeType)' == 'Core'">
     <Message Importance="High" Text="Skipping SSDT .sqlproj build under dotnet Core MSBuild; use Visual Studio 2026 MSBuild.exe to build Site_Api_V2.Database.sqlproj." />
   </Target>
@@ -62,6 +60,8 @@
   <Target Name="Clean" Condition="'$(MSBuildRuntimeType)' == 'Core'" />
   <Target Name="Rebuild" Condition="'$(MSBuildRuntimeType)' == 'Core'" DependsOnTargets="Clean;Build" />
   <Target Name="VSTest" Condition="'$(MSBuildRuntimeType)' == 'Core'" />
+  <Import Condition="'$(MSBuildRuntimeType)' != 'Core' AND '$(SQLDBExtensionsRefPath)' != ''" Project="$(SQLDBExtensionsRefPath)\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
+  <Import Condition="'$(MSBuildRuntimeType)' != 'Core' AND '$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
   <ItemGroup>
     <Folder Include="dbo" />
     <Folder Include="dbo\Tables" />
