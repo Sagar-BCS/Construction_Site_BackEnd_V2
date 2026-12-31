@@ -70,3 +70,9 @@ WHEN NOT MATCHED BY TARGET THEN
     INSERT ([Id], [FullName], [ContactNumber], [Email], [Role], [Status], [Password])
     VALUES ([source].[Id], [source].[FullName], [source].[ContactNumber], [source].[Email], [source].[Role], [source].[Status], [source].[Password]);
 GO
+
+IF '$(SeedDummyData)' = '1'
+BEGIN
+:r .\Seed.DummyData.sql
+END
+GO

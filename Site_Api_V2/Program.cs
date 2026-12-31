@@ -159,6 +159,7 @@ try
     builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
     builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
     builder.Services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+    builder.Services.AddScoped<DevSampleStorageInitializer>();
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<IMenuService, MenuService>();
     builder.Services.AddScoped<ISitesService, SitesService>();
@@ -196,6 +197,13 @@ try
     // Explicit authentication before authorization
     app.UseAuthentication();
     app.UseAuthorization();
+
+    if (app.Environment.IsDevelopment())
+    {
+        using var seedScope = app.Services.CreateScope();
+        var sampleInitializer = seedScope.ServiceProvider.GetRequiredService<DevSampleStorageInitializer>();
+        await sampleInitializer.EnsureSeedFilesAsync(skipWhenNonRelational: true);
+    }
 
     app.MapControllers();
 

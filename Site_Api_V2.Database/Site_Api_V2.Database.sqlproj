@@ -53,6 +53,12 @@
     <SSDTExists Condition="Exists('$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets')">True</SSDTExists>
     <VisualStudioVersion Condition="'$(SSDTExists)' == ''">18.0</VisualStudioVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <SqlCmdVariable Include="SeedDummyData">
+      <DefaultValue>1</DefaultValue>
+      <Value>$(SqlCmdVar__1)</Value>
+    </SqlCmdVariable>
+  </ItemGroup>
   <Target Name="Build" Condition="'$(MSBuildRuntimeType)' == 'Core'">
     <Message Importance="High" Text="Skipping SSDT .sqlproj build under dotnet Core MSBuild; use Visual Studio 2026 MSBuild.exe to build Site_Api_V2.Database.sqlproj." />
   </Target>
@@ -84,5 +90,6 @@
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
+    <None Include="Scripts\Seed.DummyData.sql" />
   </ItemGroup>
 </Project>
