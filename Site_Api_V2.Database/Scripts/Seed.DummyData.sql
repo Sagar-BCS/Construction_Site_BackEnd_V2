@@ -488,3 +488,88 @@ WHEN MATCHED THEN
 WHEN NOT MATCHED BY TARGET THEN
     INSERT ([UserId], [SiteId], [AttendanceDate], [EntryTime], [ExitTime], [Status], [WorkedMinutes], [Notes], [CreatedAt])
     VALUES ([source].[UserId], [source].[SiteId], [source].[AttendanceDate], [source].[EntryTime], [source].[ExitTime], [source].[Status], [source].[WorkedMinutes], [source].[Notes], @Now);
+
+-- 12. dbo.MachineryTypes (12 rows: [MCH-TYPE-01]..[MCH-TYPE-12], 10 Active + 2 Inactive)
+MERGE [dbo].[MachineryTypes] AS [target]
+USING (VALUES
+    (N'[MCH-TYPE-01] Excavator',        1),
+    (N'[MCH-TYPE-02] Concrete Mixer',   1),
+    (N'[MCH-TYPE-03] Tower Crane',      1),
+    (N'[MCH-TYPE-04] JCB Backhoe',      1),
+    (N'[MCH-TYPE-05] Tipper Truck',     1),
+    (N'[MCH-TYPE-06] Road Roller',      1),
+    (N'[MCH-TYPE-07] Piling Rig',       1),
+    (N'[MCH-TYPE-08] Boom Pump',        1),
+    (N'[MCH-TYPE-09] DG Generator',     1),
+    (N'[MCH-TYPE-10] Bobcat Loader',    1),
+    (N'[MCH-TYPE-11] Legacy Compactor', 0),
+    (N'[MCH-TYPE-12] Retired Hoist',    0)
+) AS [source] ([TypeName], [IsActive])
+ON [target].[TypeName] = [source].[TypeName]
+WHEN MATCHED THEN
+    UPDATE SET [target].[IsActive] = [source].[IsActive]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([TypeName], [IsActive], [CreatedAt])
+    VALUES ([source].[TypeName], [source].[IsActive], @Now);
+
+-- 13. dbo.Machinery (15 rows: [MCH-01 | Excavator]..[MCH-15 | Tower Crane], Hourly/Daily/FixedMonthly, DeductDiesel 0/1)
+MERGE [dbo].[Machinery] AS [target]
+USING (
+    SELECT
+        [v].[MachineryNumber],
+        [mt].[MachineryTypeId],
+        [v].[OwnershipType],
+        [v].[UsageType],
+        [v].[BillingMode],
+        [v].[BaseRate],
+        [v].[DeductDiesel],
+        [v].[Status],
+        [v].[EngineNumber],
+        [v].[ChassisNumber],
+        [v].[RCBookNumber],
+        [v].[OwnerName],
+        [v].[OwnerPhoneNumber],
+        [v].[PhotoStorageKey],
+        [v].[PhotoContentType],
+        [v].[IsActive]
+    FROM (VALUES
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[MCH-TYPE-01] Excavator',      N'Our',    N'HoursBased', N'Hourly',       CAST(900.00 AS DECIMAL(18,2)),   1, N'Active',   N'ENG-CAT-3201', N'CHS-CAT-3201', N'MH-12-EX-0101', NULL,                   NULL,         N'machinery-photos/seed-mch-01.png', N'image/png', 1),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   N'[MCH-TYPE-01] Excavator',      N'Rental', N'HoursBased', N'Hourly',       CAST(1150.00 AS DECIMAL(18,2)),  1, N'Active',   NULL,            NULL,            NULL,             N'Patel Earthmovers',   N'9823001101',N'machinery-photos/seed-mch-02.png', N'image/png', 1),
+        (N'[MCH-03 | JCB Backhoe] JCB 3DX Super', N'[MCH-TYPE-04] JCB Backhoe',    N'Our',    N'HoursBased', N'Hourly',       CAST(850.00 AS DECIMAL(18,2)),   0, N'Active',   N'ENG-JCB-3003', N'CHS-JCB-3003', N'MH-12-JC-0303', NULL,                   NULL,         N'machinery-photos/seed-mch-03.png', N'image/png', 1),
+        (N'[MCH-04 | JCB Backhoe] JCB 4DX Eco',   N'[MCH-TYPE-04] JCB Backhoe',    N'Rental', N'HoursBased', N'Hourly',       CAST(950.00 AS DECIMAL(18,2)),   1, N'Active',   NULL,            NULL,            NULL,             N'Sahyadri Rentals',    N'9823001104',N'machinery-photos/seed-mch-04.png', N'image/png', 1),
+        (N'[MCH-05 | Concrete Mixer] Schwing TM', N'[MCH-TYPE-02] Concrete Mixer', N'Our',    N'DayBased',   N'Daily',        CAST(3200.00 AS DECIMAL(18,2)),  0, N'Active',   N'ENG-MIX-0505', N'CHS-MIX-0505', N'MH-04-MX-0505', NULL,                   NULL,         N'machinery-photos/seed-mch-05.png', N'image/png', 1),
+        (N'[MCH-06 | Concrete Mixer] Ajax Fiori', N'[MCH-TYPE-02] Concrete Mixer', N'Rental', N'DayBased',   N'Daily',        CAST(3800.00 AS DECIMAL(18,2)),  1, N'Active',   NULL,            NULL,            NULL,             N'Konkan Transit Mix',  N'9823001106',NULL,                                NULL,         1),
+        (N'[MCH-07 | Tipper Truck] Tata Prima',   N'[MCH-TYPE-05] Tipper Truck',   N'Our',    N'DayBased',   N'Daily',        CAST(2800.00 AS DECIMAL(18,2)),  1, N'Active',   N'ENG-TAT-0707', N'CHS-TAT-0707', N'MH-43-TP-0707', NULL,                   NULL,         NULL,                                NULL,         1),
+        (N'[MCH-08 | Tipper Truck] BharatBenz',   N'[MCH-TYPE-05] Tipper Truck',   N'Rental', N'DayBased',   N'Daily',        CAST(3100.00 AS DECIMAL(18,2)),  0, N'Active',   NULL,            NULL,            NULL,             N'Deccan Haulage',      N'9823001108',NULL,                                NULL,         1),
+        (N'[MCH-09 | Road Roller] Hamm HD99',     N'[MCH-TYPE-06] Road Roller',    N'Our',    N'HoursBased', N'Hourly',       CAST(1050.00 AS DECIMAL(18,2)),  1, N'Active',   N'ENG-HAM-0909', N'CHS-HAM-0909', N'MH-14-RR-0909', NULL,                   NULL,         NULL,                                NULL,         1),
+        (N'[MCH-10 | Piling Rig] Bauer BG20',     N'[MCH-TYPE-07] Piling Rig',     N'Rental', N'HoursBased', N'FixedMonthly', CAST(425000.00 AS DECIMAL(18,2)),1, N'Active',   NULL,            NULL,            NULL,             N'Apex Foundation Co',  N'9823001110',NULL,                                NULL,         1),
+        (N'[MCH-11 | Boom Pump] Putzmeister 36m', N'[MCH-TYPE-08] Boom Pump',      N'Rental', N'HoursBased', N'Hourly',       CAST(2400.00 AS DECIMAL(18,2)),  0, N'Active',   NULL,            NULL,            NULL,             N'Metro Pumping LLP',   N'9823001111',NULL,                                NULL,         1),
+        (N'[MCH-12 | DG Generator] Cummins 125k', N'[MCH-TYPE-09] DG Generator',   N'Our',    N'DayBased',   N'FixedMonthly', CAST(65000.00 AS DECIMAL(18,2)), 1, N'Active',   N'ENG-DG-1212',  N'CHS-DG-1212',  N'DG-IND-1212',   NULL,                   NULL,         NULL,                                NULL,         1),
+        (N'[MCH-13 | Bobcat Loader] S450 Skid',   N'[MCH-TYPE-10] Bobcat Loader',  N'Rental', N'HoursBased', N'Daily',        CAST(2900.00 AS DECIMAL(18,2)),  1, N'Active',   NULL,            NULL,            NULL,             N'Urban Skid Rentals',  N'9823001113',NULL,                                NULL,         1),
+        (N'[MCH-14 | Tower Crane] Potain MC85B',  N'[MCH-TYPE-03] Tower Crane',    N'Rental', N'DayBased',   N'FixedMonthly', CAST(310000.00 AS DECIMAL(18,2)),0, N'Active',   NULL,            NULL,            NULL,             N'SkyLift Cranes',      N'9823001114',NULL,                                NULL,         1),
+        (N'[MCH-15 | Tower Crane] Zoomlion TC50', N'[MCH-TYPE-03] Tower Crane',    N'Our',    N'DayBased',   N'FixedMonthly', CAST(285000.00 AS DECIMAL(18,2)),0, N'Inactive', N'ENG-ZML-1515', N'CHS-ZML-1515', N'TC-MH-1515',    NULL,                   NULL,         NULL,                                NULL,         0)
+    ) AS [v] ([MachineryNumber], [TypeName], [OwnershipType], [UsageType], [BillingMode], [BaseRate], [DeductDiesel], [Status], [EngineNumber], [ChassisNumber], [RCBookNumber], [OwnerName], [OwnerPhoneNumber], [PhotoStorageKey], [PhotoContentType], [IsActive])
+    INNER JOIN [dbo].[MachineryTypes] AS [mt] ON [mt].[TypeName] = [v].[TypeName]
+) AS [source]
+ON [target].[MachineryNumber] = [source].[MachineryNumber]
+WHEN MATCHED THEN
+    UPDATE SET
+        [target].[MachineryTypeId]  = [source].[MachineryTypeId],
+        [target].[OwnershipType]    = [source].[OwnershipType],
+        [target].[UsageType]        = [source].[UsageType],
+        [target].[BillingMode]      = [source].[BillingMode],
+        [target].[BaseRate]         = [source].[BaseRate],
+        [target].[DeductDiesel]     = [source].[DeductDiesel],
+        [target].[Status]           = [source].[Status],
+        [target].[EngineNumber]     = [source].[EngineNumber],
+        [target].[ChassisNumber]    = [source].[ChassisNumber],
+        [target].[RCBookNumber]     = [source].[RCBookNumber],
+        [target].[OwnerName]        = [source].[OwnerName],
+        [target].[OwnerPhoneNumber] = [source].[OwnerPhoneNumber],
+        [target].[PhotoStorageKey]  = [source].[PhotoStorageKey],
+        [target].[PhotoContentType] = [source].[PhotoContentType],
+        [target].[IsActive]         = [source].[IsActive],
+        [target].[UpdatedAt]        = @Now
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([MachineryNumber], [MachineryTypeId], [OwnershipType], [UsageType], [BillingMode], [BaseRate], [DeductDiesel], [Status], [EngineNumber], [ChassisNumber], [RCBookNumber], [OwnerName], [OwnerPhoneNumber], [PhotoStorageKey], [PhotoContentType], [IsActive], [CreatedAt])
+    VALUES ([source].[MachineryNumber], [source].[MachineryTypeId], [source].[OwnershipType], [source].[UsageType], [source].[BillingMode], [source].[BaseRate], [source].[DeductDiesel], [source].[Status], [source].[EngineNumber], [source].[ChassisNumber], [source].[RCBookNumber], [source].[OwnerName], [source].[OwnerPhoneNumber], [source].[PhotoStorageKey], [source].[PhotoContentType], [source].[IsActive], @Now);

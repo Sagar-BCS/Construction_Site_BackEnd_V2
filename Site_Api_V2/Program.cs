@@ -166,6 +166,7 @@ try
     builder.Services.AddScoped<IDashboardService, DashboardService>();
     builder.Services.AddScoped<IAttendanceService, AttendanceService>();
     builder.Services.AddScoped<IWorkforceService, WorkforceService>();
+    builder.Services.AddScoped<IMachineryService, MachineryService>();
 
     var app = builder.Build();
 

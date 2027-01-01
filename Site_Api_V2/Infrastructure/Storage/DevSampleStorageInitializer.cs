@@ -16,6 +16,7 @@ public sealed class DevSampleStorageInitializer(
     ILogger<DevSampleStorageInitializer> logger)
 {
     private const string WorkerSeedPrefix = "worker-docs/seed-";
+    private const string MachinerySeedPrefix = "machinery-photos/seed-";
 
     // Valid 1x1 transparent PNG (67 bytes)
     private static readonly byte[] MinimalValidPngBytes = Convert.FromBase64String(
@@ -97,6 +98,19 @@ public sealed class DevSampleStorageInitializer(
             .ConfigureAwait(false);
 
         items.AddRange(workerDocs);
+
+        // Machinery catalog photos (CP3.1)
+        var machineryPhotos = await dbContext.Machinery
+            .AsNoTracking()
+            .Where(m => m.PhotoStorageKey != null && m.PhotoStorageKey.StartsWith(MachinerySeedPrefix))
+            .Select(m => new SeedStorageItem(
+                m.PhotoStorageKey!,
+                m.PhotoContentType ?? "image/png",
+                m.MachineryNumber))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        items.AddRange(machineryPhotos);
         return items;
     }
 

@@ -19,6 +19,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<WorkerSubcategory> WorkerSubcategories => Set<WorkerSubcategory>();
     public DbSet<Worker> Workers => Set<Worker>();
     public DbSet<WorkerDocument> WorkerDocuments => Set<WorkerDocument>();
+    public DbSet<MachineryType> MachineryTypes => Set<MachineryType>();
+    public DbSet<Machinery> Machinery => Set<Machinery>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

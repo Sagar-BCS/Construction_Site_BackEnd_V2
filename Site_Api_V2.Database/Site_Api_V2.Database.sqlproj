@@ -87,6 +87,8 @@
     <Build Include="dbo\Tables\WorkerSubcategories.sql" />
     <Build Include="dbo\Tables\Workers.sql" />
     <Build Include="dbo\Tables\WorkerDocuments.sql" />
+    <Build Include="dbo\Tables\MachineryTypes.sql" />
+    <Build Include="dbo\Tables\Machinery.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
