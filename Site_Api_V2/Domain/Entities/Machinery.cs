@@ -38,4 +38,6 @@ public sealed class Machinery
     public DateTime? UpdatedAt { get; set; }
 
     public MachineryType MachineryType { get; set; } = null!;
+    public ICollection<MachineryLogSession> LogSessions { get; set; } = new List<MachineryLogSession>();
+    public ICollection<MachinerySettlementAdjustment> SettlementAdjustments { get; set; } = new List<MachinerySettlementAdjustment>();
 }

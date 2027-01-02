@@ -61,6 +61,7 @@ Site_Api_V2/
 - `CP2.1` Attendance & Calendar Heatmap (`AttendanceRecords`, clock-in/out, SARGable `my-report` + `heatmapDays`, single-query `admin/summary`, live `DashboardService` attendance; `26/26` tests)
 - `CP2.4` Workforce (`Contractors`, `WorkerSubcategories`, `Workers` w/ accurate age & KYC docs, `Users` w/ unique IDs & authorized photo stream; `30/30` tests)
 - `CP3.1` Machinery Catalog, Types (`DELETE /types/{id}` 409 guard), Billing Config (`Hourly`/`Daily`/`FixedMonthly`, `DeductDiesel`), outside-`wwwroot` Photo Stream & Hybrid SSDT Dummy Seed (`34/34` tests)
+- `CP3.3` Machinery Logs (`Working`/`Idle`/`NoWork`/`Transfer`), Diesel Cost, Operator Autocomplete, Settlement Adjustments & Dev Seed (`38/38` tests)
 
 ---
 

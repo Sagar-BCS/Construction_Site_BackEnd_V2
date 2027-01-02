@@ -13,3 +13,12 @@ public enum UsageType
     HoursBased,
     DayBased
 }
+
+/// <summary>Daily activity/session status logged for a machine.</summary>
+public enum MachineryLogStatus
+{
+    Working,
+    Idle,
+    NoWork,
+    Transfer
+}

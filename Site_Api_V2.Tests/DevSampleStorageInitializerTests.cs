@@ -102,4 +102,77 @@ public sealed class DevSampleStorageInitializerTests
         Assert.True(hasher.VerifyPassword("pass1234", "v2.9F5WdTjJ+eF93tdg8fd66K/ezUDPs0NkknoOnTi3YXlQvEJiMOgK6qnRh3LCcqVi"));
         Assert.True(hasher.VerifyPassword("pass1234", "v2.17f861M1JdvbnYXfgRJ8KCLAM+DB8KsJQGI+Ry9qmhTbT/ND393/7lxJS1s8yFFV"));
     }
+
+    [Fact]
+    public async Task EnsureSeedFilesAsync_CreatesMachineryAndMachineryLogSeedPngFiles()
+    {
+        using var factory = new SiteApiWebApplicationFactory();
+
+        await factory.SeedAsync(db =>
+        {
+            db.UserDetails.Add(new UserDetail
+            {
+                Id = "sup-seed",
+                FullName = "Seed Supervisor",
+                ContactNumber = "9000000999",
+                Email = "sup-seed@site.local",
+                Role = "Supervisor",
+                Status = "Active",
+                Password = factory.HashV2Password("pass1234")
+            });
+            db.ConstructionSites.Add(new ConstructionSite
+            {
+                SiteId = 1,
+                SiteName = "Seed Site",
+                Location = "Mumbai",
+                IsActive = true
+            });
+            db.MachineryTypes.Add(new MachineryType
+            {
+                MachineryTypeId = 1,
+                TypeName = "Excavator",
+                IsActive = true
+            });
+            db.Machinery.Add(new Machinery
+            {
+                MachineryId = 1,
+                MachineryNumber = "EX-SEED-1",
+                MachineryTypeId = 1,
+                OwnershipType = OwnershipType.Our,
+                UsageType = UsageType.HoursBased,
+                BillingMode = BillingMode.Hourly,
+                BaseRate = 900m,
+                PhotoStorageKey = "machinery-photos/seed-mch-01.png",
+                PhotoContentType = "image/png",
+                IsActive = true
+            });
+            db.MachineryLogSessions.Add(new MachineryLogSession
+            {
+                SessionId = 1,
+                MachineryId = 1,
+                SiteId = 1,
+                LogDate = new DateOnly(2026, 12, 1),
+                LogStatus = MachineryLogStatus.Working,
+                PhotoStorageKey = "machinery-logs/seed-mlog-01-start.png",
+                PhotoContentType = "image/png",
+                EndPhotoStorageKey = "machinery-logs/seed-mlog-01-end.png",
+                EndPhotoContentType = "image/png",
+                CreatedByUserId = "sup-seed"
+            });
+        });
+
+        using var scope = factory.Services.CreateScope();
+        var initializer = scope.ServiceProvider.GetRequiredService<DevSampleStorageInitializer>();
+        var fileStorage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
+
+        var created = await initializer.EnsureSeedFilesAsync(skipWhenNonRelational: false);
+        Assert.Equal(3, created);
+
+        Assert.True(File.Exists(fileStorage.ResolveSafePath("machinery-photos/seed-mch-01.png")));
+        Assert.True(File.Exists(fileStorage.ResolveSafePath("machinery-logs/seed-mlog-01-start.png")));
+        Assert.True(File.Exists(fileStorage.ResolveSafePath("machinery-logs/seed-mlog-01-end.png")));
+
+        var secondCreated = await initializer.EnsureSeedFilesAsync(skipWhenNonRelational: false);
+        Assert.Equal(0, secondCreated);
+    }
 }

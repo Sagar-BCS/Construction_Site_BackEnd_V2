@@ -89,6 +89,8 @@
     <Build Include="dbo\Tables\WorkerDocuments.sql" />
     <Build Include="dbo\Tables\MachineryTypes.sql" />
     <Build Include="dbo\Tables\Machinery.sql" />
+    <Build Include="dbo\Tables\MachineryLogSessions.sql" />
+    <Build Include="dbo\Tables\MachinerySettlementAdjustments.sql" />
   </ItemGroup>
   <ItemGroup>
     <PostDeploy Include="Scripts\Script.PostDeployment.sql" />

@@ -117,10 +117,24 @@ public sealed class DashboardService(AppDbContext dbContext) : IDashboardService
                     s.TodayAssignedUsersCount))
                 .ToList();
 
+            var activeMachinerySessionsQuery = dbContext.MachineryLogSessions
+                .AsNoTracking()
+                .Where(ls => ls.LogStatus == MachineryLogStatus.Working && ls.EndTime == null);
+
+            if (!isGlobalAdmin)
+            {
+                activeMachinerySessionsQuery = activeMachinerySessionsQuery.Where(ls =>
+                    dbContext.UserSiteAssignments.Any(ua => ua.UserId == userId && ua.SiteId == ls.SiteId));
+            }
+
+            var activeMachinerySessionsCount = await activeMachinerySessionsQuery
+                .CountAsync(cancellationToken)
+                .ConfigureAwait(false);
+
             var managementOverview = new DashboardManagementOverviewResponse(
                 summaryRows.Count,
                 summaryRows.Sum(s => s.CrewCount),
-                ActiveMachinerySessionsCount: 0,
+                activeMachinerySessionsCount,
                 PendingExpenseApprovalsCount: 0,
                 PendingStockRequestsCount: 0,
                 summaryRows,

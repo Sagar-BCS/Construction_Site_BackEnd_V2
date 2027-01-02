@@ -21,6 +21,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<WorkerDocument> WorkerDocuments => Set<WorkerDocument>();
     public DbSet<MachineryType> MachineryTypes => Set<MachineryType>();
     public DbSet<Machinery> Machinery => Set<Machinery>();
+    public DbSet<MachineryLogSession> MachineryLogSessions => Set<MachineryLogSession>();
+    public DbSet<MachinerySettlementAdjustment> MachinerySettlementAdjustments => Set<MachinerySettlementAdjustment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

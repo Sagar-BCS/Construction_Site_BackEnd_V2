@@ -59,4 +59,70 @@ public interface IMachineryService
     Task<Result> DeleteTypeAsync(
         int typeId,
         CancellationToken cancellationToken = default);
+
+    Task<Result<MachineryInProgressResponse>> GetInProgressSessionAsync(
+        int machineryId,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<MachineryOperatorOptionResponse>>> GetOperatorsAsync(
+        int machineryId,
+        int? siteId,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<MachineryLogItemResponse>> StartSessionAsync(
+        int machineryId,
+        string userId,
+        string role,
+        StartMachinerySessionRequest request,
+        IFormFile? photo,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<MachineryLogItemResponse>> EndSessionAsync(
+        int sessionId,
+        string userId,
+        string role,
+        EndMachinerySessionRequest request,
+        IFormFile? photo,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<MachineryLogItemResponse>> LogDayStatusAsync(
+        int machineryId,
+        string userId,
+        string role,
+        LogMachineryDayStatusRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<StoredFileStreamResult>> GetLogPhotoAsync(
+        int sessionId,
+        string? kind,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<PagedResult<MachineryLogItemResponse>>> GetLogsAsync(
+        int machineryId,
+        string userId,
+        string role,
+        int page,
+        int pageSize,
+        int? siteId,
+        MachineryLogStatus? status,
+        string? fromDate,
+        string? toDate,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<MachinerySettlementAdjustmentResponse>>> GetSettlementAdjustmentsAsync(
+        int machineryId,
+        int? year,
+        int? month,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<MachinerySettlementAdjustmentResponse>> CreateSettlementAdjustmentAsync(
+        int machineryId,
+        string userId,
+        CreateMachinerySettlementAdjustmentRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<Result> DeleteSettlementAdjustmentAsync(
+        int machineryId,
+        int adjustmentId,
+        CancellationToken cancellationToken = default);
 }

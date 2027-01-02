@@ -573,3 +573,147 @@ WHEN MATCHED THEN
 WHEN NOT MATCHED BY TARGET THEN
     INSERT ([MachineryNumber], [MachineryTypeId], [OwnershipType], [UsageType], [BillingMode], [BaseRate], [DeductDiesel], [Status], [EngineNumber], [ChassisNumber], [RCBookNumber], [OwnerName], [OwnerPhoneNumber], [PhotoStorageKey], [PhotoContentType], [IsActive], [CreatedAt])
     VALUES ([source].[MachineryNumber], [source].[MachineryTypeId], [source].[OwnershipType], [source].[UsageType], [source].[BillingMode], [source].[BaseRate], [source].[DeductDiesel], [source].[Status], [source].[EngineNumber], [source].[ChassisNumber], [source].[RCBookNumber], [source].[OwnerName], [source].[OwnerPhoneNumber], [source].[PhotoStorageKey], [source].[PhotoContentType], [source].[IsActive], @Now);
+
+-- 14. dbo.MachineryLogSessions (28 rows across [MCH-01]..[MCH-10] & last 30 days: Working, Idle, NoWork, Transfer + 2 open Working sessions)
+MERGE [dbo].[MachineryLogSessions] AS [target]
+USING (
+    SELECT
+        [m].[MachineryId],
+        [s].[SiteId],
+        [ds].[SiteId] AS [DestinationSiteId],
+        [w].[WorkerId] AS [OperatorWorkerId],
+        [v].[OperatorName],
+        DATEADD(DAY, [v].[DayOffset], @Today) AS [LogDate],
+        [v].[LogStatus],
+        [v].[WorkDescription],
+        [v].[StartReading],
+        [v].[EndReading],
+        CASE WHEN [v].[StartHour] IS NOT NULL THEN DATEADD(HOUR, [v].[StartHour], CAST(DATEADD(DAY, [v].[DayOffset], @Today) AS DATETIME2(7))) ELSE NULL END AS [StartTime],
+        CASE WHEN [v].[EndHour] IS NOT NULL THEN DATEADD(HOUR, [v].[EndHour], CAST(DATEADD(DAY, [v].[DayOffset], @Today) AS DATETIME2(7))) ELSE NULL END AS [EndTime],
+        [v].[DieselAddedLiters],
+        [v].[DieselCost],
+        [v].[PhotoStorageKey],
+        [v].[PhotoContentType],
+        [v].[EndPhotoStorageKey],
+        [v].[EndPhotoContentType],
+        [v].[CreatedByUserId]
+    FROM (VALUES
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[SITE-01] Skyline Residency',     NULL,                                N'Ramesh Yadav [CTR-01 | Mason]',        N'Ramesh Yadav',   -27, N'Working',  N'[SEED-MLOG-01][MCH-01 | SITE-01 | WRK-01] Foundation trench excavation wing A',         CAST(1010.00 AS DECIMAL(18,2)), CAST(1018.50 AS DECIMAL(18,2)), 8,  17, CAST(45.00 AS DECIMAL(18,2)), CAST(4275.00 AS DECIMAL(18,2)), N'machinery-logs/seed-mlog-01-start.png', N'image/png', N'machinery-logs/seed-mlog-01-end.png', N'image/png', N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[SITE-01] Skyline Residency',     NULL,                                N'Ramesh Yadav [CTR-01 | Mason]',        N'Ramesh Yadav',   -19, N'Working',  N'[SEED-MLOG-02][MCH-01 | SITE-01 | WRK-01] Basement footing excavation',                   CAST(1018.50 AS DECIMAL(18,2)), CAST(1026.00 AS DECIMAL(18,2)), 8,  16, CAST(35.00 AS DECIMAL(18,2)), CAST(3325.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[SITE-01] Skyline Residency',     NULL,                                NULL,                                    NULL,              -12, N'Idle',     N'[SEED-MLOG-03][MCH-01 | SITE-01] Scheduled hydraulic service idle day',                   NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[SITE-01] Skyline Residency',     NULL,                                N'Ramesh Yadav [CTR-01 | Mason]',        N'Ramesh Yadav',    -4, N'Working',  N'[SEED-MLOG-04][MCH-01 | SITE-01 | WRK-01] Storm drain channel cutting',                   CAST(1026.00 AS DECIMAL(18,2)), CAST(1033.50 AS DECIMAL(18,2)), 9,  17, CAST(40.00 AS DECIMAL(18,2)), CAST(3800.00 AS DECIMAL(18,2)), N'machinery-logs/seed-mlog-04-start.png', N'image/png', NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-01 | Excavator] CAT 320D',        N'[SITE-01] Skyline Residency',     NULL,                                N'Ramesh Yadav [CTR-01 | Mason]',        N'Ramesh Yadav',     0, N'Working',  N'[SEED-MLOG-05][MCH-01 | SITE-01 | WRK-01] Active podium pit excavation shift',            CAST(1033.50 AS DECIMAL(18,2)), NULL,                           8,  NULL, NULL,                        NULL,                           N'machinery-logs/seed-mlog-05-start.png', N'image/png', NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   N'[SITE-02] Metro Corridor P4',     NULL,                                N'Santosh Gawde [CTR-03 | Electrician]', N'Santosh Gawde',  -25, N'Working',  N'[SEED-MLOG-06][MCH-02 | SITE-02 | WRK-03] Pier cap pit excavation P14',                   CAST(2400.00 AS DECIMAL(18,2)), CAST(2409.00 AS DECIMAL(18,2)), 8,  18, CAST(55.00 AS DECIMAL(18,2)), CAST(5225.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-01'),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   N'[SITE-02] Metro Corridor P4',     NULL,                                N'Santosh Gawde [CTR-03 | Electrician]', N'Santosh Gawde',  -14, N'Working',  N'[SEED-MLOG-07][MCH-02 | SITE-02 | WRK-03] Utility diversion trenching',                   CAST(2409.00 AS DECIMAL(18,2)), CAST(2417.00 AS DECIMAL(18,2)), 8,  16, CAST(50.00 AS DECIMAL(18,2)), CAST(4750.00 AS DECIMAL(18,2)), N'machinery-logs/seed-mlog-07-start.png', N'image/png', N'machinery-logs/seed-mlog-07-end.png', N'image/png', N'USR-SUP-01'),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   N'[SITE-02] Metro Corridor P4',     N'[SITE-03] Emerald IT Park',        NULL,                                    NULL,               -6, N'Transfer', N'[SEED-MLOG-08][MCH-02 | SITE-02->SITE-03] Mobilized via flatbed to Emerald IT Park',      NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-MGR-01'),
+        (N'[MCH-03 | JCB Backhoe] JCB 3DX Super', N'[SITE-02] Metro Corridor P4',     NULL,                                N'Imran Shaikh [CTR-07 | Welder]',       N'Imran Shaikh',   -22, N'Working',  N'[SEED-MLOG-09][MCH-03 | SITE-02 | WRK-06] Backfilling around abutment wall',              CAST(510.00 AS DECIMAL(18,2)),  CAST(517.50 AS DECIMAL(18,2)),  8,  16, CAST(28.00 AS DECIMAL(18,2)), CAST(2660.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-01'),
+        (N'[MCH-03 | JCB Backhoe] JCB 3DX Super', N'[SITE-02] Metro Corridor P4',     NULL,                                N'Imran Shaikh [CTR-07 | Welder]',       N'Imran Shaikh',   -10, N'Working',  N'[SEED-MLOG-10][MCH-03 | SITE-02 | WRK-06] Aggregate loading & site leveling',             CAST(517.50 AS DECIMAL(18,2)),  CAST(524.50 AS DECIMAL(18,2)),  9,  16, CAST(25.00 AS DECIMAL(18,2)), CAST(2375.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-01'),
+        (N'[MCH-03 | JCB Backhoe] JCB 3DX Super', N'[SITE-02] Metro Corridor P4',     NULL,                                N'Imran Shaikh [CTR-07 | Welder]',       N'Imran Shaikh',     0, N'Working',  N'[SEED-MLOG-11][MCH-03 | SITE-02 | WRK-06] Active approach road grading shift',            CAST(524.50 AS DECIMAL(18,2)),  NULL,                           9,  NULL, NULL,                        NULL,                           N'machinery-logs/seed-mlog-11-start.png', N'image/png', NULL,                                  NULL,         N'USR-SUP-01'),
+        (N'[MCH-04 | JCB Backhoe] JCB 4DX Eco',   N'[SITE-03] Emerald IT Park',       NULL,                                N'Vijay Chavan [CTR-04 | Plumber]',      N'Vijay Chavan',   -21, N'Working',  N'[SEED-MLOG-12][MCH-04 | SITE-03 | WRK-04] STP pit excavation block B',                    CAST(840.00 AS DECIMAL(18,2)),  CAST(848.00 AS DECIMAL(18,2)),  8,  17, CAST(32.00 AS DECIMAL(18,2)), CAST(3040.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-02'),
+        (N'[MCH-04 | JCB Backhoe] JCB 4DX Eco',   N'[SITE-03] Emerald IT Park',       NULL,                                NULL,                                    NULL,              -11, N'NoWork',   N'[SEED-MLOG-13][MCH-04 | SITE-03] Heavy rain site closure - no work',                      NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-02'),
+        (N'[MCH-04 | JCB Backhoe] JCB 4DX Eco',   N'[SITE-03] Emerald IT Park',       NULL,                                N'Vijay Chavan [CTR-04 | Plumber]',      N'Vijay Chavan',    -3, N'Working',  N'[SEED-MLOG-14][MCH-04 | SITE-03 | WRK-04] Compound wall trench excavation',               CAST(848.00 AS DECIMAL(18,2)),  CAST(855.50 AS DECIMAL(18,2)),  8,  16, CAST(30.00 AS DECIMAL(18,2)), CAST(2850.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-02'),
+        (N'[MCH-05 | Concrete Mixer] Schwing TM', N'[SITE-01] Skyline Residency',     NULL,                                N'Mahesh Kadam [CTR-05 | Carpenter]',    N'Mahesh Kadam',   -24, N'Working',  N'[SEED-MLOG-15][MCH-05 | SITE-01 | WRK-02] Slab concreting Tower A 4th floor',             NULL,                           NULL,                           8,  18, CAST(38.00 AS DECIMAL(18,2)), CAST(3610.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-05 | Concrete Mixer] Schwing TM', N'[SITE-01] Skyline Residency',     NULL,                                N'Mahesh Kadam [CTR-05 | Carpenter]',    N'Mahesh Kadam',   -13, N'Working',  N'[SEED-MLOG-16][MCH-05 | SITE-01 | WRK-02] Column pour grid C1-C8',                        NULL,                           NULL,                           8,  17, CAST(34.00 AS DECIMAL(18,2)), CAST(3230.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-05 | Concrete Mixer] Schwing TM', N'[SITE-01] Skyline Residency',     NULL,                                NULL,                                    NULL,               -5, N'Idle',     N'[SEED-MLOG-17][MCH-05 | SITE-01] Waiting on rebar inspection sign-off',                   NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-SUPERVISOR'),
+        (N'[MCH-06 | Concrete Mixer] Ajax Fiori', N'[SITE-04] Harbour Logistics Hub', NULL,                                N'Dinesh Solanki [CTR-08 | Painter]',    N'Dinesh Solanki', -20, N'Working',  N'[SEED-MLOG-18][MCH-06 | SITE-04 | WRK-07] Warehouse bay 2 PCC bedding',                   NULL,                           NULL,                           8,  17, CAST(42.00 AS DECIMAL(18,2)), CAST(3990.00 AS DECIMAL(18,2)), N'machinery-logs/seed-mlog-18-start.png', N'image/png', N'machinery-logs/seed-mlog-18-end.png', N'image/png', N'USR-SUP-03'),
+        (N'[MCH-06 | Concrete Mixer] Ajax Fiori', N'[SITE-04] Harbour Logistics Hub', NULL,                                N'Dinesh Solanki [CTR-08 | Painter]',    N'Dinesh Solanki',  -8, N'Working',  N'[SEED-MLOG-19][MCH-06 | SITE-04 | WRK-07] Dock apron concrete batching',                  NULL,                           NULL,                           8,  16, CAST(36.00 AS DECIMAL(18,2)), CAST(3420.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-03'),
+        (N'[MCH-07 | Tipper Truck] Tata Prima',   N'[SITE-05] Crest Commercial',      NULL,                                N'Harish Mhatre [CTR-08 | Tile Fixer]',  N'Harish Mhatre',  -23, N'Working',  N'[SEED-MLOG-20][MCH-07 | SITE-05 | WRK-08] Excavated soil haulage 14 trips',               NULL,                           NULL,                           8,  18, CAST(60.00 AS DECIMAL(18,2)), CAST(5700.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-04'),
+        (N'[MCH-07 | Tipper Truck] Tata Prima',   N'[SITE-05] Crest Commercial',      NULL,                                NULL,                                    NULL,              -15, N'Idle',     N'[SEED-MLOG-21][MCH-07 | SITE-05] Tyre replacement & brake check idle',                    NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-SUP-04'),
+        (N'[MCH-07 | Tipper Truck] Tata Prima',   N'[SITE-05] Crest Commercial',      N'[SITE-06] Greenfield Villas',      NULL,                                    NULL,               -7, N'Transfer', N'[SEED-MLOG-22][MCH-07 | SITE-05->SITE-06] Reassigned to Greenfield Villas earthwork',     NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-MANAGER'),
+        (N'[MCH-08 | Tipper Truck] BharatBenz',   N'[SITE-06] Greenfield Villas',     NULL,                                N'Raju Vishwakarma [CTR-06 | Mason]',    N'Raju Vishwakarma',-18, N'Working',  N'[SEED-MLOG-23][MCH-08 | SITE-06 | WRK-13] Sub-base murrum transport 11 trips',            NULL,                           NULL,                           8,  17, CAST(52.00 AS DECIMAL(18,2)), CAST(4940.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-MANAGER'),
+        (N'[MCH-08 | Tipper Truck] BharatBenz',   N'[SITE-06] Greenfield Villas',     NULL,                                N'Raju Vishwakarma [CTR-06 | Mason]',    N'Raju Vishwakarma', -9, N'Working',  N'[SEED-MLOG-24][MCH-08 | SITE-06 | WRK-13] Crusher aggregate delivery',                    NULL,                           NULL,                           8,  16, CAST(48.00 AS DECIMAL(18,2)), CAST(4560.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-MANAGER'),
+        (N'[MCH-09 | Road Roller] Hamm HD99',     N'[SITE-07] Riverfront Bridge',     NULL,                                N'Babu Naik [CTR-09 | Rigger]',          N'Babu Naik',      -17, N'Working',  N'[SEED-MLOG-25][MCH-09 | SITE-07 | WRK-09] Embankment layer 3 compaction',                 CAST(310.00 AS DECIMAL(18,2)),  CAST(317.50 AS DECIMAL(18,2)),  8,  16, CAST(34.00 AS DECIMAL(18,2)), CAST(3230.00 AS DECIMAL(18,2)), NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-ADMIN'),
+        (N'[MCH-09 | Road Roller] Hamm HD99',     N'[SITE-07] Riverfront Bridge',     NULL,                                NULL,                                    NULL,               -2, N'NoWork',   N'[SEED-MLOG-26][MCH-09 | SITE-07] Public holiday - no compaction work',                    NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-ADMIN'),
+        (N'[MCH-10 | Piling Rig] Bauer BG20',     N'[SITE-07] Riverfront Bridge',     NULL,                                N'Arjun Paswan [CTR-02 | Bar Bender]',   N'Arjun Paswan',   -16, N'Working',  N'[SEED-MLOG-27][MCH-10 | SITE-07 | WRK-05] 900mm bored cast-in-situ pile P4',              CAST(1420.00 AS DECIMAL(18,2)), CAST(1429.00 AS DECIMAL(18,2)), 7,  18, CAST(85.00 AS DECIMAL(18,2)), CAST(8075.00 AS DECIMAL(18,2)), N'machinery-logs/seed-mlog-27-start.png', N'image/png', N'machinery-logs/seed-mlog-27-end.png', N'image/png', N'USR-DEV-ADMIN'),
+        (N'[MCH-10 | Piling Rig] Bauer BG20',     N'[SITE-07] Riverfront Bridge',     NULL,                                NULL,                                    NULL,               -1, N'Idle',     N'[SEED-MLOG-28][MCH-10 | SITE-07] Kelly bar inspection & bentonite tank cleaning',         NULL,                           NULL,                           NULL,NULL, NULL,                        NULL,                           NULL,                                    NULL,         NULL,                                  NULL,         N'USR-DEV-ADMIN')
+    ) AS [v] (
+        [MachineryNumber], [SiteName], [DestinationSiteName], [OperatorWorkerName], [OperatorName],
+        [DayOffset], [LogStatus], [WorkDescription], [StartReading], [EndReading],
+        [StartHour], [EndHour], [DieselAddedLiters], [DieselCost],
+        [PhotoStorageKey], [PhotoContentType], [EndPhotoStorageKey], [EndPhotoContentType], [CreatedByUserId]
+    )
+    INNER JOIN [dbo].[Machinery] AS [m] ON [m].[MachineryNumber] = [v].[MachineryNumber]
+    INNER JOIN [dbo].[ConstructionSites] AS [s] ON [s].[SiteName] = [v].[SiteName]
+    LEFT JOIN [dbo].[ConstructionSites] AS [ds] ON [ds].[SiteName] = [v].[DestinationSiteName]
+    LEFT JOIN [dbo].[Workers] AS [w] ON [w].[Name] = [v].[OperatorWorkerName]
+) AS [source]
+ON [target].[MachineryId] = [source].[MachineryId] AND [target].[WorkDescription] = [source].[WorkDescription]
+WHEN MATCHED THEN
+    UPDATE SET
+        [target].[SiteId]              = [source].[SiteId],
+        [target].[DestinationSiteId]   = [source].[DestinationSiteId],
+        [target].[OperatorWorkerId]    = [source].[OperatorWorkerId],
+        [target].[OperatorName]        = [source].[OperatorName],
+        [target].[LogDate]             = [source].[LogDate],
+        [target].[LogStatus]           = [source].[LogStatus],
+        [target].[StartReading]        = [source].[StartReading],
+        [target].[EndReading]          = [source].[EndReading],
+        [target].[StartTime]           = [source].[StartTime],
+        [target].[EndTime]             = [source].[EndTime],
+        [target].[DieselAddedLiters]   = [source].[DieselAddedLiters],
+        [target].[DieselCost]          = [source].[DieselCost],
+        [target].[PhotoStorageKey]     = [source].[PhotoStorageKey],
+        [target].[PhotoContentType]    = [source].[PhotoContentType],
+        [target].[EndPhotoStorageKey]  = [source].[EndPhotoStorageKey],
+        [target].[EndPhotoContentType] = [source].[EndPhotoContentType],
+        [target].[CreatedByUserId]     = [source].[CreatedByUserId],
+        [target].[UpdatedAt]           = @Now
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT (
+        [MachineryId], [SiteId], [DestinationSiteId], [OperatorWorkerId], [OperatorName],
+        [LogDate], [LogStatus], [WorkDescription], [StartReading], [EndReading],
+        [StartTime], [EndTime], [DieselAddedLiters], [DieselCost],
+        [PhotoStorageKey], [PhotoContentType], [EndPhotoStorageKey], [EndPhotoContentType],
+        [CreatedByUserId], [CreatedAt]
+    )
+    VALUES (
+        [source].[MachineryId], [source].[SiteId], [source].[DestinationSiteId], [source].[OperatorWorkerId], [source].[OperatorName],
+        [source].[LogDate], [source].[LogStatus], [source].[WorkDescription], [source].[StartReading], [source].[EndReading],
+        [source].[StartTime], [source].[EndTime], [source].[DieselAddedLiters], [source].[DieselCost],
+        [source].[PhotoStorageKey], [source].[PhotoContentType], [source].[EndPhotoStorageKey], [source].[EndPhotoContentType],
+        [source].[CreatedByUserId], @Now
+    );
+
+-- 15. dbo.MachinerySettlementAdjustments (12 rows across [MCH-01]..[MCH-10] & recent billing months)
+DECLARE @PrevMonthDate DATE = DATEADD(MONTH, -1, @Today);
+DECLARE @CurrMonthStr NVARCHAR(7) = CONVERT(NVARCHAR(7), @Today, 120);
+DECLARE @PrevMonthStr NVARCHAR(7) = CONVERT(NVARCHAR(7), @PrevMonthDate, 120);
+
+MERGE [dbo].[MachinerySettlementAdjustments] AS [target]
+USING (
+    SELECT
+        [m].[MachineryId],
+        [v].[BillingYear],
+        [v].[BillingMonth],
+        [v].[Title],
+        [v].[AmountDelta],
+        [v].[Notes],
+        [v].[CreatedByUserId]
+    FROM (VALUES
+        (N'[MCH-01 | Excavator] CAT 320D',        YEAR(@Today),         MONTH(@Today),         N'[MCH-01 | ' + @CurrMonthStr + N'] Mobilization Bonus',      CAST(2500.00 AS DECIMAL(18,2)),  N'[MCH-01 | ' + @CurrMonthStr + N'] On-time podium shift mobilization credit', N'USR-DEV-MANAGER'),
+        (N'[MCH-01 | Excavator] CAT 320D',        YEAR(@PrevMonthDate), MONTH(@PrevMonthDate), N'[MCH-01 | ' + @PrevMonthStr + N'] Hydraulic Hose Deduction',  CAST(-1200.00 AS DECIMAL(18,2)), N'[MCH-01 | ' + @PrevMonthStr + N'] Consumable hose replacement recovery',     N'USR-DEV-ADMIN'),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   YEAR(@Today),         MONTH(@Today),         N'[MCH-02 | ' + @CurrMonthStr + N'] Night Shift Allowance',     CAST(3600.00 AS DECIMAL(18,2)),  N'[MCH-02 | ' + @CurrMonthStr + N'] Extra pier excavation night shift',        N'USR-MGR-01'),
+        (N'[MCH-02 | Excavator] Hitachi ZX210',   YEAR(@PrevMonthDate), MONTH(@PrevMonthDate), N'[MCH-02 | ' + @PrevMonthStr + N'] Idle Standby Credit',       CAST(1800.00 AS DECIMAL(18,2)),  N'[MCH-02 | ' + @PrevMonthStr + N'] Minimum guarantee adjustment',               N'USR-MGR-01'),
+        (N'[MCH-03 | JCB Backhoe] JCB 3DX Super', YEAR(@Today),         MONTH(@Today),         N'[MCH-03 | ' + @CurrMonthStr + N'] Bucket Tooth Replacement',  CAST(-950.00 AS DECIMAL(18,2)),  N'[MCH-03 | ' + @CurrMonthStr + N'] Minor bucket wear recovery',                 N'USR-MGR-01'),
+        (N'[MCH-04 | JCB Backhoe] JCB 4DX Eco',   YEAR(@Today),         MONTH(@Today),         N'[MCH-04 | ' + @CurrMonthStr + N'] Rain Downtime Rebate',      CAST(-1500.00 AS DECIMAL(18,2)), N'[MCH-04 | ' + @CurrMonthStr + N'] Vendor agreed rain day rebate',              N'USR-DEV-MANAGER'),
+        (N'[MCH-05 | Concrete Mixer] Schwing TM', YEAR(@PrevMonthDate), MONTH(@PrevMonthDate), N'[MCH-05 | ' + @PrevMonthStr + N'] Drum Wash Recovery',        CAST(-650.00 AS DECIMAL(18,2)),  N'[MCH-05 | ' + @PrevMonthStr + N'] Chute cleaning material charge',             N'USR-DEV-ADMIN'),
+        (N'[MCH-06 | Concrete Mixer] Ajax Fiori', YEAR(@Today),         MONTH(@Today),         N'[MCH-06 | ' + @CurrMonthStr + N'] Early Pour Incentive',      CAST(2200.00 AS DECIMAL(18,2)),  N'[MCH-06 | ' + @CurrMonthStr + N'] Continuous warehouse PCC batch bonus',       N'USR-MGR-02'),
+        (N'[MCH-07 | Tipper Truck] Tata Prima',   YEAR(@Today),         MONTH(@Today),         N'[MCH-07 | ' + @CurrMonthStr + N'] Tyre Breakdown Deduction',  CAST(-1400.00 AS DECIMAL(18,2)), N'[MCH-07 | ' + @CurrMonthStr + N'] Half-day tyre breakdown penalty',            N'USR-DEV-MANAGER'),
+        (N'[MCH-08 | Tipper Truck] BharatBenz',   YEAR(@PrevMonthDate), MONTH(@PrevMonthDate), N'[MCH-08 | ' + @PrevMonthStr + N'] Toll & Weighbridge Refund', CAST(1150.00 AS DECIMAL(18,2)),  N'[MCH-08 | ' + @PrevMonthStr + N'] Reimbursed highway toll slips',              N'USR-DEV-MANAGER'),
+        (N'[MCH-09 | Road Roller] Hamm HD99',     YEAR(@Today),         MONTH(@Today),         N'[MCH-09 | ' + @CurrMonthStr + N'] Operator Overtime Bonus',   CAST(1600.00 AS DECIMAL(18,2)),  N'[MCH-09 | ' + @CurrMonthStr + N'] Embankment compaction overtime credit',      N'USR-DEV-ADMIN'),
+        (N'[MCH-10 | Piling Rig] Bauer BG20',     YEAR(@Today),         MONTH(@Today),         N'[MCH-10 | ' + @CurrMonthStr + N'] Kelly Inspection Waiver',   CAST(-4500.00 AS DECIMAL(18,2)), N'[MCH-10 | ' + @CurrMonthStr + N'] Fixed monthly downtime pro-rata deduction',  N'USR-DEV-ADMIN')
+    ) AS [v] ([MachineryNumber], [BillingYear], [BillingMonth], [Title], [AmountDelta], [Notes], [CreatedByUserId])
+    INNER JOIN [dbo].[Machinery] AS [m] ON [m].[MachineryNumber] = [v].[MachineryNumber]
+) AS [source]
+ON [target].[MachineryId] = [source].[MachineryId]
+   AND [target].[BillingYear] = [source].[BillingYear]
+   AND [target].[BillingMonth] = [source].[BillingMonth]
+   AND [target].[Title] = [source].[Title]
+WHEN MATCHED THEN
+    UPDATE SET
+        [target].[AmountDelta]     = [source].[AmountDelta],
+        [target].[Notes]           = [source].[Notes],
+        [target].[CreatedByUserId] = [source].[CreatedByUserId]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([MachineryId], [BillingYear], [BillingMonth], [Title], [AmountDelta], [Notes], [CreatedByUserId], [CreatedAt])
+    VALUES ([source].[MachineryId], [source].[BillingYear], [source].[BillingMonth], [source].[Title], [source].[AmountDelta], [source].[Notes], [source].[CreatedByUserId], @Now);

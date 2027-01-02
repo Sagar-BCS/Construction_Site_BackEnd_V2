@@ -17,6 +17,7 @@ public sealed class DevSampleStorageInitializer(
 {
     private const string WorkerSeedPrefix = "worker-docs/seed-";
     private const string MachinerySeedPrefix = "machinery-photos/seed-";
+    private const string MachineryLogSeedPrefix = "machinery-logs/seed-";
 
     // Valid 1x1 transparent PNG (67 bytes)
     private static readonly byte[] MinimalValidPngBytes = Convert.FromBase64String(
@@ -111,6 +112,45 @@ public sealed class DevSampleStorageInitializer(
             .ConfigureAwait(false);
 
         items.AddRange(machineryPhotos);
+
+        // Machinery log start/end photos (CP3.3)
+        var machineryLogRows = await dbContext.MachineryLogSessions
+            .AsNoTracking()
+            .Where(s =>
+                (s.PhotoStorageKey != null && s.PhotoStorageKey.StartsWith(MachineryLogSeedPrefix)) ||
+                (s.EndPhotoStorageKey != null && s.EndPhotoStorageKey.StartsWith(MachineryLogSeedPrefix)))
+            .Select(s => new
+            {
+                s.SessionId,
+                s.PhotoStorageKey,
+                s.PhotoContentType,
+                s.EndPhotoStorageKey,
+                s.EndPhotoContentType
+            })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var log in machineryLogRows)
+        {
+            if (!string.IsNullOrWhiteSpace(log.PhotoStorageKey) &&
+                log.PhotoStorageKey.StartsWith(MachineryLogSeedPrefix, StringComparison.Ordinal))
+            {
+                items.Add(new SeedStorageItem(
+                    log.PhotoStorageKey,
+                    log.PhotoContentType ?? "image/png",
+                    $"Log-{log.SessionId}-Start"));
+            }
+
+            if (!string.IsNullOrWhiteSpace(log.EndPhotoStorageKey) &&
+                log.EndPhotoStorageKey.StartsWith(MachineryLogSeedPrefix, StringComparison.Ordinal))
+            {
+                items.Add(new SeedStorageItem(
+                    log.EndPhotoStorageKey,
+                    log.EndPhotoContentType ?? "image/png",
+                    $"Log-{log.SessionId}-End"));
+            }
+        }
+
         return items;
     }
 

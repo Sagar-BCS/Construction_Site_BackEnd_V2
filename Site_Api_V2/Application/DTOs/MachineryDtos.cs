@@ -121,3 +121,134 @@ public sealed record UpsertMachineryRequest
     [MaxLength(30)]
     public string? OwnerPhoneNumber { get; init; }
 }
+
+/// <summary>Machinery daily work, idle, no-work, or transfer session DTO.</summary>
+public sealed record MachineryLogItemResponse(
+    int SessionId,
+    int MachineryId,
+    string MachineryNumber,
+    UsageType UsageType,
+    int SiteId,
+    string SiteName,
+    int? DestinationSiteId,
+    string? DestinationSiteName,
+    int? OperatorWorkerId,
+    string? OperatorName,
+    string LogDate,
+    MachineryLogStatus LogStatus,
+    string? WorkDescription,
+    decimal? StartReading,
+    decimal? EndReading,
+    decimal? LoggedHours,
+    DateTimeOffset? StartTime,
+    DateTimeOffset? EndTime,
+    decimal? DieselAddedLiters,
+    decimal? DieselCost,
+    bool HasStartPhoto,
+    bool HasEndPhoto,
+    string CreatedByUserId,
+    string? CreatedByName,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt);
+
+/// <summary>Wrapper returned by GET /api/v2/machinery/{id}/in-progress.</summary>
+public sealed record MachineryInProgressResponse(
+    bool HasActiveSession,
+    MachineryLogItemResponse? Session);
+
+/// <summary>Operator autocomplete option from site workers or recent sessions.</summary>
+public sealed record MachineryOperatorOptionResponse(
+    int? OperatorWorkerId,
+    string OperatorName,
+    string Source);
+
+/// <summary>Multipart form fields for POST /api/v2/machinery/{id}/logs/start.</summary>
+public sealed record StartMachinerySessionRequest
+{
+    [Range(1, int.MaxValue)]
+    public int SiteId { get; init; }
+
+    public int? OperatorWorkerId { get; init; }
+
+    [MaxLength(150)]
+    public string? OperatorName { get; init; }
+
+    public decimal? StartReading { get; init; }
+
+    public DateTimeOffset? StartTime { get; init; }
+
+    [MaxLength(20)]
+    public string? LogDate { get; init; }
+
+    [MaxLength(500)]
+    public string? WorkDescription { get; init; }
+}
+
+/// <summary>Multipart form fields for PUT /api/v2/machinery/logs/{sessionId}/end.</summary>
+public sealed record EndMachinerySessionRequest
+{
+    public decimal? EndReading { get; init; }
+
+    public DateTimeOffset? EndTime { get; init; }
+
+    public decimal? DieselAddedLiters { get; init; }
+
+    public decimal? DieselCost { get; init; }
+
+    [MaxLength(500)]
+    public string? WorkDescription { get; init; }
+}
+
+/// <summary>JSON payload for POST /api/v2/machinery/{id}/logs/day-status.</summary>
+public sealed record LogMachineryDayStatusRequest
+{
+    [Range(1, int.MaxValue)]
+    public int SiteId { get; init; }
+
+    [Required]
+    public MachineryLogStatus LogStatus { get; init; }
+
+    public int? DestinationSiteId { get; init; }
+
+    [MaxLength(20)]
+    public string? LogDate { get; init; }
+
+    [MaxLength(500)]
+    public string? WorkDescription { get; init; }
+
+    public decimal? DieselAddedLiters { get; init; }
+
+    public decimal? DieselCost { get; init; }
+}
+
+/// <summary>Monthly settlement bonus or deduction adjustment DTO.</summary>
+public sealed record MachinerySettlementAdjustmentResponse(
+    int AdjustmentId,
+    int MachineryId,
+    int BillingYear,
+    int BillingMonth,
+    string Title,
+    decimal AmountDelta,
+    string? Notes,
+    string CreatedByUserId,
+    string? CreatedByName,
+    DateTimeOffset CreatedAt);
+
+/// <summary>JSON payload for POST /api/v2/machinery/{id}/settlement-adjustments.</summary>
+public sealed record CreateMachinerySettlementAdjustmentRequest
+{
+    [Range(2000, 2100)]
+    public int BillingYear { get; init; }
+
+    [Range(1, 12)]
+    public int BillingMonth { get; init; }
+
+    [Required, MaxLength(150)]
+    public required string Title { get; init; }
+
+    [Range(-100_000_000, 100_000_000)]
+    public decimal AmountDelta { get; init; }
+
+    [MaxLength(300)]
+    public string? Notes { get; init; }
+}
